@@ -1,0 +1,43 @@
+# 本地安装包与构建输出
+/artifacts/
+bin/
+obj/
+build/
+.gradle/
+.cxx/
+.hvigor/
+oh_modules/
+node_modules/
+__pycache__/
+
+# 本地工具配置和签名材料
+.idea/
+.vs/
+.claude/
+local.properties
+.env
+.env.local
+.env.*
+!.env.example
+*.user
+*.pfx
+*.jks
+*.keystore
+*.p12
+*.key
+*.pem
+*.conf
+*.conf.dpapi
+*.ovpn
+*.log
+*.pcap
+*.pcapng
+*.db
+*.sqlite
+adbkey*
+sunshine_state.json
+dock_peer.xml
+desktop.json
+
+# 真机验收原始资料仅保存在本机，公开结果汇总在 README。
+/verification/

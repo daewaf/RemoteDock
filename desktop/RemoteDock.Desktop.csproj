@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>RemoteDock.Desktop</AssemblyName>
+    <ApplicationIcon>RemoteDock.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="RemoteDock.ico" LogicalName="RemoteDock.Desktop.RemoteDock.ico" />
+    <EmbeddedResource Include="../android-usb/app/src/main/assets/workbench/*" LogicalName="Workbench.%(Filename)%(Extension)" />
+    <ProjectReference Include="../windows/RemoteDock.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3537.50" />
+  </ItemGroup>
+</Project>

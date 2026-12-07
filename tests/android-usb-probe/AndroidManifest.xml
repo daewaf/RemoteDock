@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.remotedock.usbprobe">
+  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="32"/>
+  <uses-feature android:name="android.hardware.usb.host" android:required="false"/>
+  <application android:label="扩展坞检测" android:theme="@android:style/Theme.Material.Light">
+    <activity android:name=".ProbeActivity" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>

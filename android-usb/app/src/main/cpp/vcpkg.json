@@ -1,0 +1,11 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "usbipdcpp-android",
+  "version": "1.0.4",
+  "description": "Android USB/IP server using usbipdcpp",
+  "dependencies": [
+    "libusb",
+    "asio",
+    "spdlog"
+  ]
+}

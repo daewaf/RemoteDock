@@ -1,0 +1,4 @@
+<resources>
+    <bool name="workbench_resizable">true</bool>
+    <integer name="workbench_orientation">6</integer>
+</resources>

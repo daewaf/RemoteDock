@@ -1,0 +1,22 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Bundle Name="RemoteDock 远程工作台" Version="0.2.2" Manufacturer="RemoteDock" UpgradeCode="57B83513-BA70-49F1-8652-F25B7D104718">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl="" ShowVersion="yes"/>
+    </BootstrapperApplication>
+    <util:RegistrySearch Variable="HasWireGuard" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\WireGuardManager" Result="exists"/>
+    <util:RegistrySearch Variable="HasSunshine" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\SunshineService" Result="exists"/>
+    <util:RegistrySearch Variable="HasUsbUde" Root="HKLM" Key="SYSTEM\CurrentControlSet\Services\usbip2_ude" Result="exists"/>
+    <util:RegistrySearch Variable="WebViewVersion" Root="HKLM" Key="SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" Value="pv" Bitness="always32"/>
+    <Chain>
+      <ExePackage SourceFile="$(Deps)\MicrosoftEdgeWebview2Setup.exe" DetectCondition="WebViewVersion" InstallArguments="/silent /install" Permanent="yes" PerMachine="yes"/>
+      <MsiPackage SourceFile="$(Deps)\wireguard-amd64-1.1.1.msi" InstallCondition="NOT HasWireGuard" Permanent="yes" Visible="yes">
+        <MsiProperty Name="DO_NOT_LAUNCH" Value="1"/>
+      </MsiPackage>
+      <MsiPackage SourceFile="$(Deps)\Sunshine-Windows-AMD64-installer.msi" InstallCondition="NOT HasSunshine" Permanent="yes" Visible="yes"/>
+      <ExePackage SourceFile="$(Deps)\USBip-0.9.8.1-x64.exe" DetectCondition="HasUsbUde" InstallArguments="/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-" Permanent="yes" PerMachine="yes"/>
+      <MsiPackage SourceFile="$(AppMsi)" Visible="yes"/>
+    </Chain>
+  </Bundle>
+</Wix>

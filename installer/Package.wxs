@@ -1,0 +1,38 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="RemoteDock" Manufacturer="RemoteDock" Version="0.2.2"
+           UpgradeCode="2EB8B78B-EDFF-4B07-A36E-2AB1CA1946E1" Scope="perUser"
+           Language="2052" Codepage="936">
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="已安装更新版本的 RemoteDock。"/>
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium"/>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="RemoteDock">
+          <Component Id="Desktop" Guid="D7A62A53-F2D0-47AB-975E-A034332ABBB8">
+            <File Id="ConsoleExe" Source="$(Payload)\RemoteDock.Desktop.exe"/>
+            <File Id="UsbDriverSetup" Source="$(Driver)"/>
+            <RegistryValue Root="HKCU" Key="Software\RemoteDock\Install" Name="Desktop"
+                           Value="1" Type="integer" KeyPath="yes"/>
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="StartupFolder">
+      <Component Id="ResumeOnLogin" Guid="7052CC4C-2D2D-4F71-A0FC-C73FDC2B32B9">
+        <Shortcut Id="ResumeShortcut" Name="RemoteDock 会话恢复" Target="[#ConsoleExe]" Arguments="--resume" WorkingDirectory="INSTALLFOLDER" Show="minimized"/>
+        <RegistryValue Root="HKCU" Key="Software\RemoteDock\Install" Name="ResumeShortcut"
+                       Value="1" Type="integer" KeyPath="yes"/>
+      </Component>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="Shortcut" Guid="29F66C08-B1B3-46F9-8185-120CDA5CF26A">
+        <Shortcut Id="RemoteDockMenu" Name="RemoteDock 远程工作台" Target="[#ConsoleExe]" WorkingDirectory="INSTALLFOLDER"/>
+        <RegistryValue Root="HKCU" Key="Software\RemoteDock\Install" Name="Shortcut"
+                       Value="1" Type="integer" KeyPath="yes"/>
+      </Component>
+    </StandardDirectory>
+    <Feature Id="Application" Title="RemoteDock">
+      <ComponentRef Id="Desktop"/><ComponentRef Id="Shortcut"/><ComponentRef Id="ResumeOnLogin"/>
+    </Feature>
+  </Package>
+</Wix>
+
