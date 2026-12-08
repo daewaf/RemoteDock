@@ -175,7 +175,7 @@ fun MainScreen(service: UsbService?, openRequest: Long, shared: List<android.net
             .put("port",bus).put("bus",bus).put("maker",runCatching { device?.manufacturerName }.getOrNull()))
     }
     val info=org.json.JSONObject().put("page",lastPage).put("name",android.os.Build.MODEL).put("brand",android.os.Build.MANUFACTURER)
-        .put("local",local).put("peer",remote).put("devices",items).put("usb",state.usbInventory).put("usbFlow",state.usbFlow).put("usbBranches",with(service) { state.usbBranchJson() })
+        .put("local",local).put("peer",remote).put("devices",items).put("flashMessage",state.flashMessage).put("usb",state.usbInventory).put("usbFlow",state.usbFlow).put("usbBranches",with(service) { state.usbBranchJson() })
         .put("status",if(lan && state.filesConnected) "局域网直连" else if(vpnActive) "内置隧道已开启" else if(state.filesConnected) "收发已就绪" else "待连接")
         .put("service",state.linkStatus.ifBlank { "Moonlight" }).put("file",state.fileMessage)
         .put("fileHistory",org.json.JSONArray(state.fileHistory))
@@ -244,8 +244,8 @@ fun MainScreen(service: UsbService?, openRequest: Long, shared: List<android.net
             "send" -> if(state.filesConnected) picker.launch(arrayOf("*/*")) else { showPage(3);error="请先连接电脑" }
             else -> if (key.startsWith("usb-route:")) {
                 val parts=key.split(':')
-                if(parts.size==3 && parts[2] in listOf("local","computer"))
-                    service.selectDeviceRoute(parts[1],parts[2]=="computer")
+                if(parts.size==3 && parts[2] in listOf("local","computer","flash") && (parts[2]!="flash" || !lan))
+                    service.selectDeviceRoute(parts[1],parts[2])
             } else if (editable && key.startsWith("profile-text:")) {
                 scope.launch { importProfile { service.vpn.importText(key.removePrefix("profile-text:")) } }
             } else if (editable && key.startsWith("field:")) {

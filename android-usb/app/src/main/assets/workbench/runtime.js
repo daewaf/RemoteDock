@@ -108,15 +108,16 @@ function deviceRouting(){
    const action=(computer,label)=>{
      const unavailable=d.inputOnly && computer;
      const attr=unavailable?' disabled':' data-act="usb-route:'+safe(d.key)+':'+(computer?'computer':'local')+'"';
-     return '<button class="btn secondary" aria-pressed="'+(d.computer===computer)+'"'+attr+'>'+label+'</button>';
+     return '<button class="btn secondary" aria-pressed="'+(!d.flash && d.computer===computer)+'"'+attr+'>'+label+'</button>';
    };
    return '<li class="mapped-device"><div class="mapped-heading"><h4>'+safe(d.name)+'</h4><small>'+safe(d.kind)+'</small></div>'+
      '<div class="tilefoot"><code>'+safe(d.hardware)+'</code><span>'+safe(d.status)+'</span></div>'+
-     '<div class="cfg-actions route-actions">'+action(false,'仅平板使用')+action(true,'共享给电脑')+'</div></li>';
+     '<div class="cfg-actions route-actions">'+action(false,'仅平板使用')+action(true,'共享给电脑')+
+     (d.hardware==='0483:3748' && data.settings?.mode!=='lan'?'<button class="btn secondary" aria-pressed="'+!!d.flash+'" data-act="usb-route:'+safe(d.key)+':flash">远程烧录</button>':'')+'</div></li>';
  });
  return pane(cap('设备用途','')+(rows.length?'<ul class="mapped-list">'+rows.join('')+'</ul>':'<p>等待平板识别设备</p>'));
 }
-function devices(){return '<div class="tablegrid device-layout"><div class="column">'+(pc?pane(cap('设备管理器映射',badge(usbStates[usbMode()]))+deviceCards(),'devcard'):deviceRouting())+'</div><div class="column">'+pane(cap(pc?'自动接入':'共享状态','<i class="hudmark"></i>')+detail('对端地址',value('peer'))+detail('设备数量',String(data.devices?.length||0))+detail('协议','USB/IP'))+btn('设备详情','devinfo','btn secondary','usb')+'</div></div>'+pane(cap('接入记录','<span class="en">USB EVENT LOG</span>')+'<div class="queue">'+safe(data.usb || '等待设备接入')+'</div>')+strip()}
+function devices(){return '<div class="tablegrid device-layout"><div class="column">'+(pc?pane(cap('设备管理器映射',badge(usbStates[usbMode()]))+deviceCards(),'devcard'):deviceRouting())+'</div><div class="column">'+pane(cap(pc?'自动接入':'共享状态','<i class="hudmark"></i>')+detail('对端地址',value('peer'))+detail('设备数量',String(data.devices?.length||0))+detail('协议','USB/IP'))+btn('设备详情','devinfo','btn secondary','usb')+(pc && data.settings?.mode!=='lan'?btn('远程烧录','flash','btn','upload'):'')+(!pc && data.flashMessage?'<p>'+safe(data.flashMessage)+'</p>':'')+'</div></div>'+pane(cap('接入记录','<span class="en">USB EVENT LOG</span>')+'<div class="queue">'+safe(data.usb || '等待设备接入')+'</div>')+strip()}
 function files(){return '<div class="tablegrid"><div class="column">'+pane(cap('当前传输','<i class="hudmark"></i>')+xfer()+'<div class="attrs">'+attr('已确认进度',data.percent==null?'—':data.percent+'%')+attr('完整性校验','SHA-256')+'</div>','transferhero')+'</div><div class="column">'+pane(cap('传输配置','<i class="hudmark"></i>')+detail('断点续传','已启用')+detail('接收位置',value('inbox')))+btn('发送文件','send','btn','upload')+'</div></div>'+pane(cap('传输记录',btn(pc?'打开接收目录':'拖放文件','inbox','mini'))+'<ul class="queue">'+history.map(v=>'<li>'+ic('file')+safe(v)+'</li>').join('')+'</ul>')+strip()}
 let frameURL='', previewStatus='等待连接';
 function paintPreview(){

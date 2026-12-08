@@ -8,9 +8,9 @@ import android.view.InputDevice
 import org.json.JSONObject
 
 data class DeviceRoute(val key:String, val name:String, val hardware:String, val kind:String,
-                                val computer:Boolean, val status:String, val inputOnly:Boolean) {
+                                val computer:Boolean, val status:String, val inputOnly:Boolean, val flash:Boolean = false) {
     fun json() = JSONObject().put("key",key).put("name",name).put("hardware",hardware).put("kind",kind)
-        .put("computer",computer).put("status",status).put("inputOnly",inputOnly)
+        .put("flash",flash).put("computer",computer).put("status",status).put("inputOnly",inputOnly)
 }
 
 internal fun UsbDevice.hidKind(): String? {

@@ -6,10 +6,10 @@ RemoteDock 让 Android 手机或平板成为 Windows 电脑的远程桌面和 US
 
 | 设备 | 本地安装包 | 安装说明 |
 | --- | --- | --- |
-| Windows x64 电脑 | `artifacts/RemoteDock-Setup-0.2.2-x64.exe` | 运行一体化安装程序并确认管理员提示。安装程序检查并补齐 Sunshine、WireGuard 和 USB/IP 虚拟控制器驱动。缺少 WebView2 时需要联网。 |
-| Android 手机或平板 | `artifacts/RemoteDock-Android-dev.apk`（0.1.41-dev） | 支持 Android 9 及以上，包含 arm64-v8a 和 x86_64 架构。APK 内置 Moonlight 和 WireGuard。华为 DMG-W00 的实测环境是卓易通，APK 安装在该容器内。 |
+| Windows x64 电脑 | `artifacts/RemoteDock-Setup-0.2.4-x64.exe` | 运行一体化安装程序并确认管理员提示。安装程序检查并补齐 Sunshine、WireGuard 和 USB/IP 虚拟控制器驱动。缺少 WebView2 时需要联网。 |
+| Android 手机或平板 | `artifacts/RemoteDock-Android-dev.apk`（0.1.43-dev） | 支持 Android 9 及以上，包含 arm64-v8a 和 x86_64 架构。APK 内置 Moonlight 和 WireGuard。华为 DMG-W00 的实测环境是卓易通，APK 安装在该容器内。 |
 
-安装包保存在构建机器的 `artifacts/` 目录。克隆源码后，可按下方「从源码构建」生成。
+可从 [GitHub Releases](https://github.com/daewaf/RemoteDock/releases/latest) 下载 Windows 安装包和 Android APK。自行构建的安装包保存在 `artifacts/` 目录。
 
 ## 首次连接
 
@@ -52,6 +52,16 @@ RemoteDock 让 Android 手机或平板成为 Windows 电脑的远程桌面和 US
 | 工作台能连通，点「进入桌面」仍失败 | 检查 Sunshine 主机、已发布的桌面和首次 PIN 配对。通过中转串流时，还需允许 Sunshine 的媒体 UDP 流量。 |
 | 扩展坞列表为空 | 先确认移动系统进入 USB 主机模式，能通过 OTG 识别下游设备，再检查工作台的 USB 授权。USB 相机可能还需要相机权限。 |
 
+## 远程烧录 STM32
+
+1. 连接两端工作台的 WireGuard 会话，将 ST-LINK/V2 接入移动端，用 SWD 连接目标板。在移动端「扩展坞」选「共享给电脑」，等待 Windows 识别烧录器。
+2. 从电脑「扩展坞 → 远程烧录」选择 HEX 或 BIN，或在已配置的 Keil 目标中点 **Flash → Download（F8）**。工作台核对固件 SHA-256 和应用向量表后，临时释放对应的 USB/IP 设备，由手机本地烧录。HEX 支持稀疏记录，BIN 从 `0x08000000` 写入。若有多只可用烧录器，可在手机上指定其中一只为「远程烧录」，该显式模式持续独占。
+3. 手机回读校验受影响的全部扇区，校验成功后复位运行。临时借用的设备在成功或失败后都会释放给 USB/IP。对于此前已被电脑接入的烧录器，工作台等电脑重新接入才报告完整成功。若回接超时，工具单独提示，避免因重复下载而再次擦写。
+
+**让新 Keil 目标使用 F8 快速烧录。** 在该目标的 `Options for Target → Output` 勾选 `Create HEX File`，重新构建。在 `Utilities` 选择 `Use External Tool for Flash Programming`，Command 浏览选择已安装工作台的 `RemoteDock.Desktop.exe`，Arguments 填 `--flash "#H"`，取消 `Run Independent`。若希望仅手动 Download 时触发，请关闭进入调试前自动下载的选项。Keil 会把当前目标的 HEX 完整路径传给已连接的工作台，并等待退出码。要恢复普通 USB/IP 下载，在该目标的 Utilities 中选回原 Flash 驱动。[Keil Utilities 文档](https://www.keil.com/support/man/docs/uv4cl/uv4cl_dg_flashutil.htm)
+
+当前支持标准 ST-LINK/V2（`0483:3748`）和从主 Flash 起点启动的 STM32F405/407 系列应用，按芯片实际容量检查地址。真机验收使用 STM32F407。
+
 ## 已验证的场景
 
 | 环境 | 实测结果 |
@@ -59,6 +69,8 @@ RemoteDock 让 Android 手机或平板成为 Windows 电脑的远程桌面和 US
 | Windows 11 沙盒 | 在已有 WebView2 的干净系统上运行一个 EXE，完成工作台、Sunshine、WireGuard 和 USB/IP 驱动安装。隔离测试隧道在沙盒重启后恢复，文件接收和模拟串口回读通过。 |
 | 华为 DMG-W00（卓易通）与 Windows | CH340 被识别为 COM8 并成功打开，U 盘被枚举为在线磁盘。约 128 MiB 的 ZIP 在电脑发平板、平板发电脑两个方向分别中断网络后续传，原件与回传文件的 SHA-256 一致。 |
 | 一加 Ace 5 至尊版与 Windows | 使用局域网直连，首次 PIN 配对后进入桌面。手机以 HEVC 解码 1920 × 1080 画面；电脑显示移动标尺时，连续 19 个采样均为 30 FPS，解码器报告丢弃帧数为 0。 |
+
+在手机显式选择「远程烧录」的一次跨网 STM32F407 实测中，同一份 43,052 字节固件在手机本地实际擦写 3 个扇区，回读校验成功。手机耗时 2.911 秒，从 Windows 上传到收到结果共 3.5 秒。此前从 Keil 经 USB/IP 烧录该工程约 89 秒。
 
 表中列出可公开的实测结果。原始设备截图、网络配置和调试日志仅保存在测试设备上。
 

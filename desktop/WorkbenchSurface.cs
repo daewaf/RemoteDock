@@ -136,6 +136,7 @@ internal sealed partial class ConsoleForm
                         case string field when field.StartsWith("field:", StringComparison.Ordinal):
                             ApplySetting(field); break;
                         case "send":await PickAndSend();break;
+                        case "flash":await PickFirmware();break;
                         case "devinfo":Process.Start(new ProcessStartInfo("devmgmt.msc"){UseShellExecute=true});break;
                         case "inbox":Directory.CreateDirectory(inbox.Text);
                             Process.Start(new ProcessStartInfo("explorer.exe"){ArgumentList={inbox.Text}});break;

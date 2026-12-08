@@ -29,7 +29,7 @@ private fun ByteArray.hex() = joinToString("") { "%02x".format(it) }
 
 internal class PeerFiles(
     private val context: Context, private val local: String, private val peer: String,
-    private val usbFlow: () -> JSONObject, private val report: (String) -> Unit
+    private val usbFlow: () -> JSONObject, private val flash: RemoteFlash?, private val report: (String) -> Unit
 ) : NanoHTTPD(local, filePort) {
     private data class Ticket(val name: String, val size: Long, val hash: String?, val mime: String,
         val token: String = newId(), var active: Boolean = false)
@@ -99,6 +99,9 @@ internal class PeerFiles(
         return try {
             when (req.method to req.uri) {
                 Method.GET to "$api/info", Method.POST to "$api/register" -> reply(200,info.toString())
+                Method.GET to "$api/flash/probe" -> reply(200,flashService().probe().toString())
+                Method.GET to "$api/flash/status" -> reply(200,flashService().status(peer,req.parameters["id"]?.singleOrNull().orEmpty()).toString())
+                Method.POST to "$api/flash/start" -> startFlash(req)
                 Method.POST to "$api/prepare-upload" -> prepare(readJson(req))
                 Method.POST to "$api/resume/start" -> reply(200,ResumeFiles.start(context,peer,readJson(req)).toString())
                 Method.POST to "$api/resume/part" -> reply(200,ResumeFiles.part(peer,req.parameters["id"]?.singleOrNull().orEmpty(),
@@ -112,10 +115,27 @@ internal class PeerFiles(
                 }
                 else -> reply(404)
             }
-        } catch (e: ResumeFiles.Error) { reply(e.status) }
+        } catch (e: RemoteFlash.Rejected) { reply(e.status,JSONObject().put("error",e.message).toString()) }
+          catch (e: ResumeFiles.Error) { reply(e.status) }
           catch (e: IllegalArgumentException) { reply(400) }
           catch (e: org.json.JSONException) { reply(400) }
           catch (e: Exception) { report("接收中断：${e.localizedMessage}"); reply(500) }
+    }
+
+    private fun flashService() = flash ?: throw RemoteFlash.Rejected(403,"远程烧录需要 WireGuard 会话")
+    private val readingFirmware = AtomicBoolean(false)
+    private fun startFlash(req: IHTTPSession): Response {
+        val engine=flashService()
+        val size=req.headers["content-length"]?.toIntOrNull() ?: 0
+        if (size !in 1..FlashImage.MAX_FILE) return reply(413)
+        if (!readingFirmware.compareAndSet(false,true)) return reply(409)
+        return try {
+            fun header(name:String)=req.headers["x-dock-"+name].orEmpty()
+            val data=ByteArray(size)
+            DataInputStream(req.inputStream).readFully(data)
+            reply(202,engine.submit(peer,header("id"),header("probe"),header("format"),header("sha256"),data).toString())
+        } catch(e:IllegalArgumentException) { reply(422,JSONObject().put("error",e.message).toString()) }
+        finally { readingFirmware.set(false) }
     }
 
     private fun prepare(body: JSONObject): Response {
@@ -298,7 +318,7 @@ internal class PeerFiles(
         throw java.util.concurrent.CancellationException("会话已结束")
     }
 
-    fun outboundChannel() = PeerFiles(context,local,peer,usbFlow,report)
+    fun outboundChannel() = PeerFiles(context,local,peer,usbFlow,null,report)
 
     fun closeClient() {
         closed.set(true)

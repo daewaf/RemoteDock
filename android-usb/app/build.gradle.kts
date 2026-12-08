@@ -16,8 +16,8 @@ android {
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         minSdk = 28
         targetSdk = 36
-        versionCode = (project.findProperty("versionCode") as? String)?.toIntOrNull() ?: 42
-        versionName = (project.findProperty("versionName") as? String) ?: "0.1.41-dev"
+        versionCode = (project.findProperty("versionCode") as? String)?.toIntOrNull() ?: 44
+        versionName = (project.findProperty("versionName") as? String) ?: "0.1.43-dev"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

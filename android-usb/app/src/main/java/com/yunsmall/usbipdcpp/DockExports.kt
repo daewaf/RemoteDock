@@ -25,9 +25,12 @@ internal class DockExports(
     private val routes=DeviceRoutes(service)
     private val errors=mutableMapOf<String,String>()
     private var visible=emptyMap<String,android.hardware.usb.UsbDevice>()
-    fun select(key:String, computer:Boolean) {
+    fun select(key:String, mode:String) {
         val device=visible.values.firstOrNull { it.deviceId.toString()==key } ?: return
-        routes.set(device,computer)
+        synchronized(service.flash) {
+            if (!service.flash.choose(device,mode=="flash")) return
+            if (mode!="flash") routes.set(device,mode=="computer")
+        }
         errors.remove(device.deviceName)
         attempts.reset(device.deviceName)
     }
@@ -82,7 +85,8 @@ internal class DockExports(
         val needsCamera = ContextCompat.checkSelfPermission(service, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
         onCameraPermissionNeeded(needsCamera && devices.values.any { routes.computer(it) && isCameraDevice(it) })
         for ((name, device) in devices) {
-            if (!routes.computer(device)) {
+            val flash = service.flash.selected(device)
+            if (!routes.computer(device) || flash) {
                 if(name in state.boundDevices) {
                     when(val result=service.unbindDevice(device)) {
                         is DeviceUnbindResult.Failure -> errors[name]=if(result==DeviceUnbindResult.Failure.DeviceInUse)
@@ -90,7 +94,7 @@ internal class DockExports(
                         DeviceUnbindResult.Success -> errors.remove(name)
                     }
                 }
-                continue
+                if (!flash || name in state.boundDevices || usb.hasPermission(device)) continue
             }
             if (name in state.boundDevices || (needsCamera && isCameraDevice(device))) continue
             if (!usb.hasPermission(device)) {
@@ -105,6 +109,7 @@ internal class DockExports(
                 }
                 continue
             }
+            if (flash) continue
             if (!attempts.canBind(name, SystemClock.elapsedRealtime())) continue
             val result = try {
                 service.bindDevice(usb, device)
@@ -135,9 +140,11 @@ internal class DockExports(
     private suspend fun publishRoutes(devices:Map<String,android.hardware.usb.UsbDevice>) {
         val state=service.state.value
         val rows=devices.values.sortedBy { it.deviceId }.map { d ->
-            val computer=routes.computer(d)
+            val flash=service.flash.selected(d)
+            val computer=!flash && routes.computer(d)
             val bound=d.deviceName in state.boundDevices
             val status=when {
+                flash && !bound -> if (usb.hasPermission(d)) "手机本地烧录" else "等待 USB 授权"
                 !computer && !bound -> "平板使用"
                 !computer -> errors[d.deviceName] ?: "正在释放电脑连接"
                 bound -> if (UsbIpNative.completedPayloadBytes(state.boundDevices.getValue(d.deviceName)) >= 0)
@@ -146,7 +153,7 @@ internal class DockExports(
                 else -> errors[d.deviceName] ?: if (usb.hasPermission(d)) "等待导出" else "等待 USB 授权"
             }
             DeviceRoute(d.deviceId.toString(),runCatching { d.productName }.getOrNull() ?: "USB 设备",
-                "%04X:%04X".format(d.vendorId,d.productId), d.hidKind() ?: "USB",computer,status,false)
+                "%04X:%04X".format(d.vendorId,d.productId), d.hidKind() ?: "USB",computer,status,false,flash)
         }.toMutableList()
         val external=routes.externalInputs()
         val rawIds=devices.values.filter { it.hidKind()!=null }.map { it.vendorId to it.productId }.toSet()

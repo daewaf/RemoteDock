@@ -1,7 +1,7 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
      xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
-  <Bundle Name="RemoteDock 远程工作台" Version="0.2.2" Manufacturer="RemoteDock" UpgradeCode="57B83513-BA70-49F1-8652-F25B7D104718">
+  <Bundle Name="RemoteDock 远程工作台" Version="0.2.4" Manufacturer="RemoteDock" UpgradeCode="57B83513-BA70-49F1-8652-F25B7D104718">
     <BootstrapperApplication>
       <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl="" ShowVersion="yes"/>
     </BootstrapperApplication>

@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="RemoteDock" Manufacturer="RemoteDock" Version="0.2.2"
+  <Package Name="RemoteDock" Manufacturer="RemoteDock" Version="0.2.4"
            UpgradeCode="2EB8B78B-EDFF-4B07-A36E-2AB1CA1946E1" Scope="perUser"
            Language="2052" Codepage="936">
     <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="已安装更新版本的 RemoteDock。"/>

@@ -8,6 +8,7 @@ internal static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        if(args is ["--keil-download-test"]) return KeilDownloadTest.Run();
         if(args is ["--installed-profiles"]) return InstalledProfiles.Run();
         if(args is ["--fresh-workbench",var directoryName]){
             var folder=Path.Combine(Path.GetTempPath(),"RemoteDock-FirstRun",Path.GetFileName(directoryName));

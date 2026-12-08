@@ -11,6 +11,11 @@ static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--flash")
+        {
+            Environment.ExitCode = KeilDownload.Invoke(args);
+            return;
+        }
         bool login = args.Contains("--resume", StringComparer.OrdinalIgnoreCase);
         string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "RemoteDock", "desktop.json");
@@ -119,6 +124,14 @@ internal sealed partial class ConsoleForm : Form
             if (!exiting && e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Hide(); }
         };
         FormClosed += (_, _) => { timer.Dispose(); tray.Dispose(); menu.Dispose(); active?.Cancel(); };
+        var keilStop = new CancellationTokenSource();
+        Shown += async (_,_) => {
+            try { await KeilDownload.Listen(FlashFirmware, keilStop.Token); }
+            catch (OperationCanceledException) when (keilStop.IsCancellationRequested) { }
+            catch (Exception e) { if (!IsDisposed) RecordUsb("Keil 下载接口："+e.Message); }
+            finally { keilStop.Dispose(); }
+        };
+        FormClosed += (_,_) => { try { keilStop.Cancel(); } catch (ObjectDisposedException) { } };
         timer.Tick += async (_, _) => await RefreshServices();
         Shown += (_, _) => {
             timer.Start();

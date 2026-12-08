@@ -55,6 +55,7 @@ class UsbService : Service() {
     data class UiState(
         val nativeReady: Boolean = false,
         val usbInventory: String = "",
+        val flashMessage: String = "",
         val routing: List<DeviceRoute> = emptyList(),
         val usbFlow: String = "unknown",
         val usbBranches: List<UsbBranch> = emptyList(),
@@ -230,10 +231,17 @@ class UsbService : Service() {
         }
     }
 
+    internal val flash by lazy { RemoteFlash(getSystemService(USB_SERVICE) as UsbManager,
+        { it in state.value.boundDevices }, DeviceRoutes(this)::computer,
+        // RemoteFlash queries this from its HTTP or programming thread; JNI is serialized on jniContext.
+        { path -> state.value.boundDevices[path]?.let { bus ->
+            kotlinx.coroutines.runBlocking { UsbIpNative.completedPayloadBytes(bus)>=0 }
+        } ?: false },
+        { message -> _state.update { it.copy(flashMessage=message) } }) }
     private val dockExports by lazy { DockExports(this, serviceScope) { needed -> _state.update { it.copy(cameraPermissionNeeded = needed) } } }
 
     internal fun updateRoutes(rows:List<DeviceRoute>) { _state.update { it.copy(routing=rows) } }
-    internal fun selectDeviceRoute(key:String, computer:Boolean) = dockExports.select(key,computer)
+    internal fun selectDeviceRoute(key:String, mode:String) = dockExports.select(key,mode)
 
     override fun onCreate() {
         super.onCreate()
@@ -337,7 +345,7 @@ class UsbService : Service() {
                     }
                     if (previousLink != null && previousLink != link) closeListeners()
                     previousLink = link
-                    if (files == null) connectFiles(local, peer)
+                    if (files == null) connectFiles(local, peer, lan)
                     val usbReady = state.value.serverRunning || (state.value.nativeReady && startServer(DEFAULT_PORT, localIp, peerIp))
                     _state.update { it.copy(linkStatus = if (usbReady) "文件与 USB 监听已启动" else "文件监听已启动，正在重试 USB 共享") }
                     val channel = files
@@ -417,9 +425,9 @@ class UsbService : Service() {
         return failure == null
     }
 
-    suspend fun connectFiles(local: String, peer: String) {
+    suspend fun connectFiles(local: String, peer: String, lan: Boolean) {
         if (files != null) return
-        val channel = PeerFiles(this, local, peer, { state.value.let { org.json.JSONObject().put("state",it.usbFlow).put("branches",it.usbBranchJson()) } }) { message -> _state.update { it.withFileEvent(message) } }
+        val channel = PeerFiles(this, local, peer, { state.value.let { org.json.JSONObject().put("state",it.usbFlow).put("branches",it.usbBranchJson()) } }, if (lan) null else flash) { message -> _state.update { it.withFileEvent(message) } }
         try {
             withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { channel.start(30000, true) }
             check(!destroying)
@@ -781,6 +789,7 @@ class UsbService : Service() {
      * 只由 Service 自己的接收器调用，UI 不再参与清理
      */
     private suspend fun handleDeviceDetached(usbDevice: UsbDevice) {
+        flash.detached(usbDevice)
         // 同 bindDevice/unbindDevice 用 serviceNativeContext：登记、native 通知、
         // 状态更新是一次清理事务，不被调用方取消打断。
         // 事件也在块内发出：块外是协程恢复点，Service 恰好在销毁时事件就发不出去
