@@ -122,6 +122,8 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     private boolean displayedFailureDialog = false;
     private boolean connecting = false;
     private boolean connected = false;
+    private boolean inputResumed;
+    private DockKeysReceiver dockKeys;
     private boolean autoEnterPip = false;
     private boolean surfaceCreated = false;
     private boolean attemptedConnection = false;
@@ -750,6 +752,16 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         // With Android native pointer capture, capture is lost when focus is lost,
         // so it must be requested again when focus is regained.
         inputCaptureProvider.onWindowFocusChanged(hasFocus);
+        updateDockKeys();
+    }
+
+    private void updateDockKeys() {
+        if (connected && inputResumed && hasWindowFocus() && grabbedInput && !isFinishing()) {
+            if (dockKeys == null) dockKeys = new DockKeysReceiver(this, conn);
+        } else if (dockKeys != null) {
+            dockKeys.close();
+            dockKeys = null;
+        }
     }
 
     private boolean isRefreshRateEqualMatch(float refreshRate) {
@@ -1062,7 +1074,16 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        inputResumed = true;
+        updateDockKeys();
+    }
+
+    @Override
     protected void onPause() {
+        inputResumed = false;
+        updateDockKeys();
         if (isFinishing()) {
             // Stop any further input device notifications before we lose focus (and pointer capture)
             if (controllerHandler != null) {
@@ -1167,6 +1188,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         setMetaKeyCaptureState(grab);
 
         grabbedInput = grab;
+        updateDockKeys();
     }
 
     private final Runnable toggleGrab = new Runnable() {
@@ -1239,6 +1261,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                         if (!grabbedInput) {
                             inputCaptureProvider.enableCapture();
                             grabbedInput = true;
+                            updateDockKeys();
                         }
                         cursorVisible = !cursorVisible;
                         if (cursorVisible) {
@@ -2244,6 +2267,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
     private void stopConnection() {
         if (connecting || connected) {
             connecting = connected = false;
+            updateDockKeys();
             updatePipAutoEnter();
 
             controllerHandler.stop();
@@ -2429,6 +2453,7 @@ public class Game extends Activity implements SurfaceHolder.Callback,
 
                 connected = true;
                 connecting = false;
+                updateDockKeys();
                 updatePipAutoEnter();
 
                 // Hide the mouse cursor now after a short delay.

@@ -23,6 +23,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":input"))
     implementation("org.bouncycastle:bcprov-jdk18on:1.85.2")
     implementation("org.bouncycastle:bcpkix-jdk18on:1.85")
     implementation("org.jcodec:jcodec:0.2.5")

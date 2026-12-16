@@ -55,6 +55,7 @@ fun MainScreen(service: UsbService?, openRequest: Long, shared: List<android.net
     val vpnActive by service.vpn.active.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val chooseController = rememberDockKeysChooser()
     val prefs = remember { context.getSharedPreferences("dock_peer", Context.MODE_PRIVATE) }
     var lan by rememberSaveable { mutableStateOf(prefs.getBoolean("lan", false)) }
     val localKey = if (lan) "lanLocal" else "local"
@@ -239,6 +240,7 @@ fun MainScreen(service: UsbService?, openRequest: Long, shared: List<android.net
             "shared" -> if (state.filesConnected && shared.isNotEmpty()) { service.sendFiles(shared); clearShared() }
             "camera" -> if (state.serverRunning && state.cameraPermissionNeeded) camera.launch(Manifest.permission.CAMERA)
             "settings" -> context.startActivity(android.content.Intent(context,com.limelight.preferences.StreamSettings::class.java))
+            "dockkeys" -> chooseController()
             "inbox" -> dropFiles=true
             "overlay" -> activity.seal.request()
             "send" -> if(state.filesConnected) picker.launch(arrayOf("*/*")) else { showPage(3);error="请先连接电脑" }

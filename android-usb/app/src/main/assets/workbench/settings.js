@@ -2,7 +2,8 @@ let settingsSection='connection';
 function streamPage(){
  const host=pc?data.local:data.peer;
  const actions=pc?btn('管理桌面应用','sun-apps','btn secondary')+btn('首次配对 / PIN','sun-pin','btn'):
-     btn('分辨率、帧率、码率与输入','settings','btn secondary','gear')+btn('进入桌面','desktop','btn','play');
+     btn('分辨率、帧率、码率与输入','settings','btn secondary','gear')+
+     btn('DockKeys 加密转发','dockkeys','btn secondary')+btn('进入桌面','desktop','btn','play');
  return '<div class="tablegrid"><div class="column">'+pane(cap('远程桌面参数','<i class="hudmark"></i>')+stats()+
    detail('目标电脑',safe(host||'请先填写电脑 IP'))+detail('移动端',value(pc?'peer':'local')))+
    '</div><div class="column">'+pane(cap(pc?'Sunshine 主机':'Moonlight 串流')+

@@ -25,3 +25,4 @@ dependencyResolutionManagement {
 rootProject.name = "usbipdcpp"
 include(":app")
 include(":moonlight")
+include(":input")

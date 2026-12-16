@@ -2,4 +2,9 @@
 <resources>
 
     <style name="Theme.Usbipdcpp" parent="Theme.MaterialComponents.DayNight.NoActionBar" />
+    <style name="DockKeysDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#C4F34C</item>
+        <item name="android:colorBackground">#241E2E</item>
+        <item name="android:textColorPrimary">#F5EFFB</item>
+    </style>
 </resources>

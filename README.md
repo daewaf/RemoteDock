@@ -7,9 +7,12 @@ RemoteDock 让 Android 手机或平板成为 Windows 电脑的远程桌面和 US
 | 设备 | 本地安装包 | 安装说明 |
 | --- | --- | --- |
 | Windows x64 电脑 | `artifacts/RemoteDock-Setup-0.2.4-x64.exe` | 运行一体化安装程序并确认管理员提示。安装程序检查并补齐 Sunshine、WireGuard 和 USB/IP 虚拟控制器驱动。缺少 WebView2 时需要联网。 |
-| Android 手机或平板 | `artifacts/RemoteDock-Android-dev.apk`（0.1.43-dev） | 支持 Android 9 及以上，包含 arm64-v8a 和 x86_64 架构。APK 内置 Moonlight 和 WireGuard。华为 DMG-W00 的实测环境是卓易通，APK 安装在该容器内。 |
+| Android 手机或平板 | `artifacts/RemoteDock-Android-dev.apk`（0.1.45-dev） | 支持 Android 9 及以上，包含 arm64-v8a 和 x86_64 架构。APK 内置 Moonlight 和 WireGuard。华为 DMG-W00 的实测环境是卓易通，APK 安装在该容器内。 |
+| 第二台 Android 手机或平板（可选） | `artifacts/DockKeys-Android-dev.apk`（0.1.1-dev） | 提供 98 键键盘和触控板。两台移动设备需支持经典蓝牙 RFCOMM。 |
 
-可从 [GitHub Releases](https://github.com/daewaf/RemoteDock/releases/latest) 下载 Windows 安装包和 Android APK。自行构建的安装包保存在 `artifacts/` 目录。
+已发布的安装包见 [GitHub Releases](https://github.com/daewaf/RemoteDock/releases/latest)。上表列出源码构建的版本，可能比已发布的版本更新。
+
+`main` 分支包含 RemoteDock 工作台、蓝牙接收端和[共用输入协议](android-usb/input/)。需要独立键盘和触控板应用时，请切换到 [`dockkeys` 分支](https://github.com/daewaf/RemoteDock/tree/dockkeys)，在该分支运行下方的 Android 构建脚本即可同时生成两个 APK。
 
 ## 首次连接
 
@@ -31,6 +34,21 @@ RemoteDock 让 Android 手机或平板成为 Windows 电脑的远程桌面和 US
 4. 配对完成后，再点「进入桌面」即可直达 Windows。以后打开两端工作台会按已保存的配置自动连接。需要电脑登录后自动恢复工作台时，勾选「登录 Windows 后恢复本次连接」。
 
 新移动设备的串流默认值为 **1920 × 1080、30 FPS、目标码率 7.5 Mbps**，使用自动编码选择、优先最低延迟、立体声和直接触控。可在「设置 → 远程桌面参数」单独修改，升级会保留已有选择。
+
+## 用 DockKeys 控制串流桌面
+
+例如用平板看远程画面，用手机当键盘和触控板。两台设备需要在蓝牙范围内，电脑可以在远端。手机无需填写服务器或电脑 IP。
+
+1. 在手机安装 DockKeys，在平板安装或更新 RemoteDock。在两台设备的系统蓝牙设置中完成配对。
+2. 平板打开「设置 → 远程桌面参数 → DockKeys 加密转发」，授权附近设备，选择允许的手机，然后进入 Windows 桌面。默认关闭接收，仅在串流画面处于前台并获得输入焦点时启用。
+3. 手机打开 DockKeys，点「连接设备」，选择平板。看到「已加密连接」后即可操作远程电脑。保持 DockKeys 在前台。断开或退出串流后，输入不会转向平板系统。
+4. 可在双区、键盘和触控板之间切换。轻触 Ctrl 再按 C 可以复制。单指移动，轻触左击，长按拖动，双指轻触右击，双指滑动滚屏。
+
+DockKeys 仅与 RemoteDock 应用通信，不注册系统蓝牙键鼠。RemoteDock 在应用内解密并将输入转给当前 Moonlight 会话，Windows 端继续使用 Sunshine。首次连接依赖系统蓝牙配对和双方的设备选择，握手成功后各自保存对方的应用公钥指纹。连接期间不会把输入内容写入日志。
+
+如果手机一直显示「等待串流」，请先在平板的「串流设置 → DockKeys 加密转发」中手动选择手机，再从工作台点击「进入桌面」。平板不会自动弹出控制授权框。停留在桌面预览页或使用独立的 Moonlight 应用时，工作台不会接收输入。
+
+从旧版升级需要同时更新两台移动设备，并在两边重新选择一次。旧版协议无法接入。若重装应用导致身份变化，先核对设备，再在平板选择「关闭转发并忘记当前控制端」，在手机连接页选择「忘记设备」，然后重新授权。
 
 ## 使用扩展坞和文件传输
 
@@ -97,7 +115,8 @@ New-Item -ItemType Directory -Force artifacts | Out-Null
 | --- | --- |
 | [desktop/](desktop/) | Windows 工作台、设备状态、桌面预览和悬浮圆章 |
 | [windows/](windows/) | Windows 文件传输、断点续传和 USB/IP 命令行工具 |
-| [android-usb/](android-usb/) | Android 工作台、USB 导出、内置 Moonlight 和 WireGuard 集成 |
+| [android-usb/](android-usb/) | Android 工作台、USB 导出、内置 Moonlight 和 WireGuard 集成、DockKeys 接收端和共用输入协议 |
+| [android-usb/dockkeys/](https://github.com/daewaf/RemoteDock/tree/dockkeys/android-usb/dockkeys) | 独立的 DockKeys 控制端，源码位于 `dockkeys` 分支 |
 | [installer/](installer/) | Windows 一体化打包与 Android 构建脚本 |
 | [tests/](tests/) | 文件传输、USB 接入、首次安装与会话恢复测试 |
 
