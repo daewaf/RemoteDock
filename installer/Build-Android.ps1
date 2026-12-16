@@ -13,10 +13,17 @@ robocopy $src $stage /E /XD .gradle build .cxx /NFL /NDL /NJH /NJS /NP | Out-Nul
 if ($LASTEXITCODE -gt 7) { throw '准备 Android 构建目录失败' }
 Push-Location $stage
 try {
-    .\gradlew.bat :app:assembleDebug --max-workers=3 --console=plain
+    .\gradlew.bat :app:assembleDebug :dockkeys:assembleDebug --max-workers=3 --console=plain
     if ($LASTEXITCODE) { throw "编译失败，构建目录：$stage" }
-    $apk = Join-Path $stage 'app/build/outputs/apk/debug/app-debug.apk'
-    & (Join-Path $env:ANDROID_HOME 'build-tools/36.0.0/apksigner.bat') verify $apk
-    if ($LASTEXITCODE) { throw 'APK 签名校验失败' }
-    Copy-Item $apk (Join-Path $workspace 'artifacts/RemoteDock-Android-dev.apk') -Force
+    $output = New-Item -ItemType Directory -Force (Join-Path $workspace 'artifacts')
+    $packages = @{
+        'RemoteDock-Android-dev.apk' = 'app/build/outputs/apk/debug/app-debug.apk'
+        'DockKeys-Android-dev.apk' = 'dockkeys/build/outputs/apk/debug/dockkeys-debug.apk'
+    }
+    foreach ($name in $packages.Keys) {
+        $apk = Join-Path $stage $packages[$name]
+        & (Join-Path $env:ANDROID_HOME 'build-tools/36.0.0/apksigner.bat') verify $apk
+        if ($LASTEXITCODE) { throw "$name 签名校验失败" }
+        Copy-Item -LiteralPath $apk -Destination (Join-Path $output.FullName $name) -Force
+    }
 } finally { Pop-Location }

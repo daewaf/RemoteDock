@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>DockKeys</title>
+<link rel="stylesheet" href="keys.css">
+</head>
+<body data-layout="both">
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#B595D5" d="M13 5L30 2V26L21 24V20L26 21V7L13 9Z"/><path fill="#C6F54E" d="M2 6L20 10V14L6 11V25L19 22V26L2 30Z"/><path fill="#F8F1FF" d="M9 15h3v3H9zm5 0h3v3h-3zm5 0h3v3h-3zM9 20h10v1H9z"/></svg>DockKeys</div>
+  <nav aria-label="布局">
+    <button data-layout="both"><i data-icon="split"></i>双区</button>
+    <button data-layout="keys"><i data-icon="board"></i>键盘</button>
+    <button data-layout="pad"><i data-icon="pad"></i>触控板</button>
+  </nav>
+  <div class="tools">
+    <button id="link"><i data-icon="bt"></i><span id="name">连接设备</span><i data-icon="chevron"></i></button>
+    <button id="options" aria-label="偏好设置"><i data-icon="tune"></i></button>
+  </div>
+</header>
+<main>
+<section id="keyboard" aria-label="98 键键盘"><div id="alpha"></div><div id="numeric"></div></section>
+<section id="pointer" aria-label="触控板与鼠标">
+  <div id="pad" role="application" aria-label="单指移动，轻触左键，双指轻触右键，双指滚动，长按拖动">
+    <div class="cross"></div><div id="touch"></div>
+    <div class="legend"><span>轻触左键</span><span>双指滚动</span><span>长按拖动</span></div>
+  </div>
+  <div id="buttons">
+    <button data-button="1"><i data-icon="left"></i>左键</button>
+    <button data-button="4" aria-label="中键，上下滑动滚轮"><i data-icon="wheel"></i></button>
+    <button data-button="2"><i data-icon="right"></i>右键</button>
+  </div>
+</section>
+</main>
+<div id="overlay" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
+    <div class="sheethead"><h2 id="title">连接设备</h2><button id="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <div class="sheetbody" id="pair">
+      <div class="route"><i data-icon="bt"></i>DockKeys <span>→</span> RemoteDock <span>→</span> 远程电脑</div>
+      <p id="guide">在系统蓝牙中配对手机和平板。在接收端打开「远程桌面参数 → DockKeys 加密转发」，允许本机并进入桌面，然后选择下方接收端。</p>
+      <div id="result"></div>
+      <div id="devices"></div>
+      <button id="permit" class="action">允许访问附近设备</button>
+      <div class="actions"><button id="system">系统蓝牙配对</button><button id="refresh">刷新列表</button><button id="forget" hidden>忘记设备</button><button id="stop">断开连接</button></div>
+    </div>
+    <div class="sheetbody" id="preferences">
+      <label>指针速度 <input id="speed" type="range" min="0.5" max="3" step="0.1"><output id="amount"></output></label>
+      <label>轻触修饰键，保留至下一次按键<input id="sticky" type="checkbox"></label>
+      <label>按键振动<input id="vibrate" type="checkbox"></label>
+      <label>反转滚动方向<input id="invert" type="checkbox"></label>
+      <p>轻触模拟左键，双指轻触模拟右键。可双指滚动或上下滑动中键。按住左键或在触控板长按后移动即可拖动。</p>
+    </div>
+  </section>
+</div>
+<div id="notice" role="status" hidden></div>
+<script src="keys.js"></script>
+</body>
+</html>

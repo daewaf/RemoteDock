@@ -12,7 +12,7 @@ RemoteDock 让 Android 手机或平板成为 Windows 电脑的远程桌面和 US
 
 已发布的安装包见 [GitHub Releases](https://github.com/daewaf/RemoteDock/releases/latest)。上表列出源码构建的版本，可能比已发布的版本更新。
 
-`main` 分支包含 RemoteDock 工作台、蓝牙接收端和[共用输入协议](android-usb/input/)。需要独立键盘和触控板应用时，请切换到 [`dockkeys` 分支](https://github.com/daewaf/RemoteDock/tree/dockkeys)，在该分支运行下方的 Android 构建脚本即可同时生成两个 APK。
+当前 `dockkeys` 分支包含 [DockKeys 控制端](android-usb/dockkeys/)、RemoteDock 工作台和[共用输入协议](android-usb/input/)。在本分支运行下方的 Android 构建脚本即可同时生成两个 APK。只需要工作台时也可以使用 [`main` 分支](https://github.com/daewaf/RemoteDock/tree/main)。
 
 ## 首次连接
 
@@ -116,7 +116,7 @@ New-Item -ItemType Directory -Force artifacts | Out-Null
 | [desktop/](desktop/) | Windows 工作台、设备状态、桌面预览和悬浮圆章 |
 | [windows/](windows/) | Windows 文件传输、断点续传和 USB/IP 命令行工具 |
 | [android-usb/](android-usb/) | Android 工作台、USB 导出、内置 Moonlight 和 WireGuard 集成、DockKeys 接收端和共用输入协议 |
-| [android-usb/dockkeys/](https://github.com/daewaf/RemoteDock/tree/dockkeys/android-usb/dockkeys) | 独立的 DockKeys 控制端，源码位于 `dockkeys` 分支 |
+| [android-usb/dockkeys/](android-usb/dockkeys/) | 独立的 DockKeys 控制端，提供键盘和触控板 |
 | [installer/](installer/) | Windows 一体化打包与 Android 构建脚本 |
 | [tests/](tests/) | 文件传输、USB 接入、首次安装与会话恢复测试 |
 
